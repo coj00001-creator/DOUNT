@@ -81,6 +81,8 @@ button{font-family:inherit}
 .card{display:flex;flex-direction:column}
 .card .ph{aspect-ratio:4/5;border-radius:6px}
 .card:hover .ph img{transform:scale(1.06)}
+.card [data-view]{cursor:pointer}
+.card h4[data-view]:hover{text-decoration:underline;text-underline-offset:4px}
 .badge{position:absolute;top:14px;left:14px;padding:5px 11px;border-radius:99px;background:var(--esp);color:var(--cream);font-size:11px;font-weight:500;letter-spacing:.04em}
 .soldout .ph::after{content:"오늘 품절";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(28,18,12,.55);color:#fff;font-weight:700;letter-spacing:.1em}
 .card h4{margin:18px 0 0;font-family:var(--serif);font-size:20px}
@@ -452,8 +454,8 @@ function renderMenu(filter){
     html += '<div class="cat-title"' + (c.k==='coffee'?' id="coffee"':'') + '><h3>' + c.t + '</h3><span>' + c.en + '</span></div><div class="grid">';
     MENU.filter(function(m){ return m.cat === c.k; }).forEach(function(m){
       html += '<article class="card' + (m.soldOut?' soldout':'') + '">' +
-        '<div class="ph"><img src="' + IMG(m.img) + '" alt="' + esc(m.name) + '" loading="lazy">' + (m.badge?'<span class="badge">'+esc(m.badge)+'</span>':'') + '</div>' +
-        '<h4>' + esc(m.name) + '</h4><span class="en">' + esc(m.en) + (m.temp?' · '+m.temp.join(' / '):'') + '</span>' +
+        '<div class="ph" data-view="' + m.id + '" role="button" tabindex="0" aria-label="' + esc(m.name) + ' 자세히 보기"><img src="' + IMG(m.img) + '" alt="' + esc(m.name) + '" loading="lazy">' + (m.badge?'<span class="badge">'+esc(m.badge)+'</span>':'') + '</div>' +
+        '<h4 data-view="' + m.id + '">' + esc(m.name) + '</h4><span class="en">' + esc(m.en) + (m.temp?' · '+m.temp.join(' / '):'') + '</span>' +
         '<p>' + esc(m.desc) + '</p>' +
         '<div class="row"><span class="price">' + won(m.price) + '</span>' +
         '<button type="button" class="add" data-add="' + m.id + '"' + (m.soldOut?' disabled':'') + ' aria-label="' + esc(m.name) + ' 담기">' +
@@ -602,6 +604,8 @@ document.addEventListener('click', function(e){
   if (e.target.closest('[data-back-cart]')){ openCart(); return; }
   if (e.target.closest('[data-open-cart]')){ openCart(); return; }
   if (e.target.closest('[data-close]') || e.target.id === 'dim'){ closeAll(); return; }
+  var v = e.target.closest('[data-view]');
+  if (v){ var vm = byId(v.dataset.view); if (vm.soldOut){ toast('오늘은 품절이에요'); return; } openOptions(vm); return; }
   var a = e.target.closest('[data-add]');
   if (a){ var m = byId(a.dataset.add); if (m.soldOut) return; if (m.temp || m.cat === 'coffee') openOptions(m); else addLine({id:m.id, qty:1}); return; }
   var i;
@@ -609,7 +613,11 @@ document.addEventListener('click', function(e){
   if ((i = e.target.closest('[data-dec]'))){ var l = cart[+i.dataset.dec]; l.qty--; if (l.qty < 1) cart.splice(+i.dataset.dec, 1); save(); renderCart(); }
   if ((i = e.target.closest('[data-rm]'))){ cart.splice(+i.dataset.rm, 1); save(); renderCart(); }
 });
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAll(); });
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') closeAll();
+  var v = e.target.closest && e.target.closest('.ph[data-view]');
+  if (v && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); v.click(); }
+});
 $('#optFields').addEventListener('change', updateMBtn);
 $('#mMinus').addEventListener('click', function(){ mqty = Math.max(1, mqty-1); $('#mQty').textContent = mqty; updateMBtn(); });
 $('#mPlus').addEventListener('click', function(){ mqty = Math.min(20, mqty+1); $('#mQty').textContent = mqty; updateMBtn(); });
