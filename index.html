@@ -405,7 +405,7 @@ var CONFIG = {
 
 /* 메뉴 — 가격은 예시입니다. 실제 가격으로 바꾸세요.
    soldOut: true 로 바꾸면 '오늘 품절'로 표시되고 담기가 막힙니다. */
-var IMG = function(id, w){ return 'https://unsplash.com/photos/' + id + '/download?w=' + (w || 800); };
+var IMG = function(id, w){ return id.indexOf('.') > -1 ? id : 'https://unsplash.com/photos/' + id + '/download?w=' + (w || 800); }; // 파일 경로(images/xxx.svg)도 쓸 수 있어요
 var MENU = [
   {id:'d-glazed', cat:'donut', name:'오리지널 글레이즈드', en:'Glazed', price:2800, img:'b7FeYWhPW0g', desc:'얇은 설탕막 한 겹. 가장 먼저 팔리는 기본 도넛.', badge:'BEST'},
   {id:'d-choco',  cat:'donut', name:'초콜릿 토핑', en:'Chocolate', price:3300, img:'gQwSAa3fBgg', desc:'진한 초콜릿을 두껍게. 쌉싸름하게 끝나요.'},
@@ -424,7 +424,7 @@ var MENU = [
   {id:'c-drip', cat:'coffee', name:'핸드드립', en:'Pour Over', price:5500, img:'Xtj7o_V5p-s', desc:'오늘의 싱글오리진을 한 잔씩 내려 드려요.', temp:['HOT','ICE'], noShot:true},
 
   {id:'s-duo',  cat:'set', name:'모닝 세트', en:'Morning Set', price:8500, img:'P-6AOL-IIc8', desc:'도넛 2개 + 아메리카노 1잔. 도넛은 매장에서 그날 구성으로 담아요.', badge:'세트', temp:['HOT','ICE']},
-  {id:'s-box6', cat:'set', name:'모둠 6구 박스', en:'Box of Six', price:18000, img:'4d7M0x7u2v4', desc:'그날 나온 도넛을 골고루 담은 선물용 박스.', badge:'선물용'},
+  {id:'s-box6', cat:'set', name:'모둠 6구 박스', en:'Box of Six', price:18000, img:'images/box6.svg', desc:'그날 나온 도넛을 골고루 담은 선물용 박스.', badge:'선물용'},
   {id:'s-box12',cat:'set', name:'모둠 12구 박스', en:'Box of Twelve', price:34000, img:'s4RaGIo2eYI', desc:'모임, 회의 간식용. 하루 전 주문을 권해요.'}
 ];
 var OPTION_PRICE = { shot: 500, oat: 500 };
